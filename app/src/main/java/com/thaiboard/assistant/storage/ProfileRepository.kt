@@ -143,7 +143,7 @@ class ProfileRepository(context: Context) {
             packageName = "com.wejoy.weplay",
             gameType = GameType.THAI_CHECKERS,
             bottomColor = Side.WHITE,
-            boardRectNorm = RectF(0.05f, 0.25f, 0.95f, 0.70f)
+            boardRectNorm = RectF(0.02f, 0.198f, 0.98f, 0.470f)
         ),
         BoardProfile(
             id = "weplay_chess",
@@ -151,15 +151,17 @@ class ProfileRepository(context: Context) {
             packageName = "com.wejoy.weplay",
             gameType = GameType.CHESS,
             bottomColor = Side.WHITE,
-            boardRectNorm = RectF(0.05f, 0.25f, 0.95f, 0.70f)
+            boardRectNorm = RectF(0.02f, 0.198f, 0.98f, 0.493f)
         ),
         BoardProfile(
             id = "chesscom",
             name = "Chess.com — หมากรุกสากล",
             packageName = "com.chess",
             gameType = GameType.CHESS,
-            bottomColor = Side.WHITE,
-            boardRectNorm = RectF(0.00f, 0.22f, 1.00f, 0.72f)
+            // The supplied Chess.com screenshot is shown from Black's side:
+            // rank 8 and files h..a are at the bottom of the screen.
+            bottomColor = Side.BLACK,
+            boardRectNorm = RectF(0.02f, 0.198f, 0.98f, 0.493f)
         ),
         BoardProfile(
             id = "makruk_generic",
@@ -167,7 +169,7 @@ class ProfileRepository(context: Context) {
             packageName = "",
             gameType = GameType.MAKRUK,
             bottomColor = Side.WHITE,
-            boardRectNorm = RectF(0.03f, 0.22f, 0.97f, 0.72f)
+            boardRectNorm = RectF(0.02f, 0.198f, 0.98f, 0.493f)
         ),
         BoardProfile(
             id = "intl_checkers_generic",
@@ -175,7 +177,7 @@ class ProfileRepository(context: Context) {
             packageName = "",
             gameType = GameType.INTERNATIONAL_CHECKERS,
             bottomColor = Side.WHITE,
-            boardRectNorm = RectF(0.03f, 0.22f, 0.97f, 0.72f)
+            boardRectNorm = RectF(0.02f, 0.198f, 0.98f, 0.470f)
         )
     )
 

@@ -143,13 +143,19 @@ class BoardRecognizer(private val templateStore: PieceTemplateStore) {
             return recognizeCheckersZeroTemplate(cells, profile, sideToMove)
         }
 
-        // Chess / Makruk without templates: warn user to do 1-tap start board calibration
+        // Chess / Makruk without templates: never pretend that the live board is
+        // the starting position. Sending a guessed start position to the engine
+        // produces confident but completely wrong recommendations.
         for (cf in cells) {
             if (!isCellOccupied(cf)) continue
             occupiedCount++
         }
         return RecognitionResult(
-            boardState = BoardState.startPosition(profile.gameType, sideToMove),
+            boardState = BoardState(
+                profile.gameType,
+                Array(gridSize * gridSize) { BoardPiece.EMPTY_CELL },
+                sideToMove
+            ),
             occupiedCount = occupiedCount,
             usedTemplates = false,
             averageConfidence = 0f,

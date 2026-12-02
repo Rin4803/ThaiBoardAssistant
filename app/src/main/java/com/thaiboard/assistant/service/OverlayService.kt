@@ -147,6 +147,7 @@ class OverlayService : Service() {
 
         setupMediaProjection(resultCode, resultData)
         setupOverlays()
+        scheduleAutomaticGridDetection()
         startPackageWatcher()
         startScanLoop()
         return START_NOT_STICKY
@@ -284,6 +285,18 @@ class OverlayService : Service() {
                     if (frame != null && prof != null) {
                         try {
                             val recog = recognizer.recognize(frame, prof, tracker.getCurrentSide())
+                            if (!recog.usedTemplates && !prof.gameType.isCheckers) {
+                                withContext(Dispatchers.Main) {
+                                    arrowView?.updateState(
+                                        prof,
+                                        null,
+                                        settings.showEvalBar,
+                                        recog.warningMessage ?: "ยังไม่ได้จำรูปหมาก จึงยังไม่แนะนำการเดิน"
+                                    )
+                                    refreshHud("ต้องกดจำหมากเริ่มต้นก่อน")
+                                }
+                                continue
+                            }
                             val stabilized = tracker.onFrameRecognized(recog.boardState, settings.autoDetectTurn)
                             if (stabilized != null) {
                                 val shouldAnalyze = when (settings.mySideFilter) {
@@ -324,6 +337,28 @@ class OverlayService : Service() {
         }
     }
 
+    /** Run once after projection starts so a fresh profile gets a usable grid automatically. */
+    private fun scheduleAutomaticGridDetection() {
+        serviceScope.launch {
+            delay(500)
+            val frame = acquireFrameBitmap() ?: return@launch
+            try {
+                val prof = activeProfile ?: return@launch
+                val detected = BoardDetector.detectBoardRect(frame, prof.gameType.gridSize) ?: return@launch
+                val updated = prof.copy(boardRectNorm = detected)
+                activeProfile = updated
+                profileRepo.upsertProfile(updated)
+                withContext(Dispatchers.Main) {
+                    hudController?.setCalibrationProfile(updated)
+                    arrowView?.updateState(updated, null, profileRepo.loadSettings().showEvalBar, "ตรวจพบกรอบกระดานอัตโนมัติ")
+                    refreshHud("ตรวจพบกรอบกระดานอัตโนมัติ")
+                }
+            } finally {
+                frame.recycle()
+            }
+        }
+    }
+
     private fun triggerImmediateRescan() {
         serviceScope.launch {
             val frame = acquireFrameBitmap() ?: return@launch
@@ -331,6 +366,18 @@ class OverlayService : Service() {
             val settings = profileRepo.loadSettings()
             try {
                 val recog = recognizer.recognize(frame, prof, tracker.getCurrentSide())
+                if (!recog.usedTemplates && !prof.gameType.isCheckers) {
+                    withContext(Dispatchers.Main) {
+                        arrowView?.updateState(
+                            prof,
+                            null,
+                            settings.showEvalBar,
+                            recog.warningMessage ?: "ยังไม่ได้จำรูปหมาก จึงยังไม่แนะนำการเดิน"
+                        )
+                        refreshHud("ต้องกดจำหมากเริ่มต้นก่อน")
+                    }
+                    return@launch
+                }
                 val board = recog.boardState.copy(sideToMove = tracker.getCurrentSide())
                 val result = engineManager.analyze(board, settings)
                 withContext(Dispatchers.Main) {
