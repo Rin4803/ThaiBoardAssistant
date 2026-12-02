@@ -14,7 +14,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.thaiboard.assistant.databinding.ActivityScreenshotTestBinding
-import com.thaiboard.assistant.engine.UnifiedEngineManager
 import com.thaiboard.assistant.model.BoardPiece
 import com.thaiboard.assistant.model.BoardProfile
 import com.thaiboard.assistant.model.BoardState
@@ -39,7 +38,6 @@ class ScreenshotTestActivity : AppCompatActivity() {
     private lateinit var profileRepo: ProfileRepository
     private lateinit var templateStore: PieceTemplateStore
     private lateinit var recognizer: BoardRecognizer
-    private lateinit var engineManager: UnifiedEngineManager
 
     private var profiles: MutableList<BoardProfile> = mutableListOf()
     private var activeProfile: BoardProfile? = null
@@ -61,7 +59,6 @@ class ScreenshotTestActivity : AppCompatActivity() {
         profileRepo = ProfileRepository(this)
         templateStore = PieceTemplateStore(this)
         recognizer = BoardRecognizer(templateStore)
-        engineManager = UnifiedEngineManager(this, profileRepo)
 
         setupProfilesSpinner()
         setupButtons()
@@ -170,30 +167,19 @@ class ScreenshotTestActivity : AppCompatActivity() {
     private fun runRecognitionAndAnalyze() {
         val bmp = loadedBitmap ?: return
         val prof = activeProfile ?: return
-        binding.txtTestResult.text = "กำลังอ่านกระดานและวิเคราะห์..."
-
+        binding.txtTestResult.text = "กำลังอ่านตำแหน่งหมากจากภาพ..."
         lifecycleScope.launch {
-            val (recog, engineRes) = withContext(Dispatchers.Default) {
-                val r = recognizer.recognize(bmp, prof, currentSide)
-                val e = engineManager.analyze(r.boardState)
-                r to e
+            val recog = withContext(Dispatchers.Default) {
+                recognizer.recognize(bmp, prof, currentSide)
             }
             lastRecognizedBoard = recog.boardState
-            binding.previewBoardView.setState(recog.boardState, engineRes.suggestions)
-
-            val top = engineRes.suggestions.firstOrNull()
-            val msg = buildString {
-                append("ตรวจพบ ${recog.occupiedCount} ตัว")
+            binding.previewBoardView.setState(recog.boardState, emptyList())
+            binding.txtTestResult.text = buildString {
+                append("ตรวจพบ ${recog.occupiedCount} ช่องที่มีหมาก")
                 append(if (recog.usedTemplates) " (ใช้เทมเพลต)" else " (โหมดอัตโนมัติ)")
-                append("\n")
-                if (top != null) {
-                    append("แนะนำ: ${top.notation} (${top.formatScoreTh()}) | ลึก ${engineRes.depth}")
-                } else {
-                    append(engineRes.errorMessage ?: recog.warningMessage ?: "ไม่พบตาเดิน")
-                }
-                recog.warningMessage?.let { append("\nหมายเหตุ: $it") }
+                recog.warningMessage?.let { append("\\nข้อจำกัด: $it") }
+                append("\\nภาพนี้แสดงผลการอ่านกระดานเท่านั้น ไม่มีคำแนะนำตาเดิน")
             }
-            binding.txtTestResult.text = msg
         }
     }
 
@@ -252,7 +238,6 @@ class ScreenshotTestActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         loadedBitmap?.recycle()
-        engineManager.shutdown()
         super.onDestroy()
     }
 }
