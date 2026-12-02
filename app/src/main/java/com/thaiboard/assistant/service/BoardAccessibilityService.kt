@@ -18,12 +18,15 @@ class BoardAccessibilityService : AccessibilityService() {
 
     private val handler = Handler(Looper.getMainLooper())
     private var captureRunning = false
+    private var captureInFlight = false
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         _isConnected.value = true
         captureRunning = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-        if (captureRunning) captureLoop()
+        // Do not request screenshots while the user is still in Android Settings.
+        // Some vendor builds throw from takeScreenshot() in that state.
+        if (captureRunning) handler.postDelayed({ captureLoop() }, 700L)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -37,26 +40,44 @@ class BoardAccessibilityService : AccessibilityService() {
     }
 
     private fun captureLoop() {
-        if (!captureRunning || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
-        takeScreenshot(
-            Display.DEFAULT_DISPLAY,
-            mainExecutor,
-            object : TakeScreenshotCallback {
-                override fun onSuccess(result: ScreenshotResult) {
-                    val buffer: HardwareBuffer = result.hardwareBuffer
-                    val wrapped = Bitmap.wrapHardwareBuffer(buffer, result.colorSpace)
-                    val copy = wrapped?.copy(Bitmap.Config.ARGB_8888, false)
-                    wrapped?.recycle()
-                    buffer.close()
-                    if (copy != null) AccessibilityFrameBus.publish(copy)
-                    scheduleNextCapture()
-                }
+        if (!captureRunning || Build.VERSION.SDK_INT < Build.VERSION_CODES.R || captureInFlight) return
+        val pkg = _foregroundPackage.value
+        if (pkg != CHESS_PACKAGE && pkg != WEPLAY_PACKAGE) {
+            scheduleNextCapture()
+            return
+        }
+        captureInFlight = true
+        try {
+            takeScreenshot(
+                Display.DEFAULT_DISPLAY,
+                mainExecutor,
+                object : TakeScreenshotCallback {
+                    override fun onSuccess(result: ScreenshotResult) {
+                        try {
+                            val buffer: HardwareBuffer = result.hardwareBuffer
+                            val wrapped = Bitmap.wrapHardwareBuffer(buffer, result.colorSpace)
+                            val copy = wrapped?.copy(Bitmap.Config.ARGB_8888, false)
+                            wrapped?.recycle()
+                            buffer.close()
+                            if (copy != null) AccessibilityFrameBus.publish(copy)
+                        } catch (_: RuntimeException) {
+                            // A vendor may reject hardware-buffer conversion; retry later.
+                        } finally {
+                            captureInFlight = false
+                            scheduleNextCapture()
+                        }
+                    }
 
-                override fun onFailure(errorCode: Int) {
-                    scheduleNextCapture()
+                    override fun onFailure(errorCode: Int) {
+                        captureInFlight = false
+                        scheduleNextCapture()
+                    }
                 }
-            }
-        )
+            )
+        } catch (_: RuntimeException) {
+            captureInFlight = false
+            scheduleNextCapture()
+        }
     }
 
     private fun scheduleNextCapture() {
