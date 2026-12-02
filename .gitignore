@@ -1,0 +1,9 @@
+.gradle/
+build/
+app/build/
+app/src/main/jniLibs/
+dist/
+local.properties
+*.iml
+.idea/
+.DS_Store
