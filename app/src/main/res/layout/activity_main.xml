@@ -85,13 +85,14 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="2. เลือกเกม / โปรไฟล์แอป"
+                android:text="2. เกมและฝ่าย: ตรวจอัตโนมัติ"
                 android:textColor="@color/accent_cyan"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
             <Spinner
                 android:id="@+id/spinnerProfiles"
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -99,6 +100,7 @@
 
             <Button
                 android:id="@+id/btnAddProfile"
+                android:visibility="gone"
                 style="?attr/materialButtonOutlinedStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -116,6 +118,7 @@
 
         <Button
             android:id="@+id/btnScreenshotTest"
+            android:visibility="gone"
             style="?attr/materialButtonOutlinedStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -124,6 +127,7 @@
 
         <Button
             android:id="@+id/btnPractice"
+            android:visibility="gone"
             style="?attr/materialButtonOutlinedStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -132,6 +136,7 @@
 
         <Button
             android:id="@+id/btnSettings"
+            android:visibility="gone"
             style="?attr/materialButtonOutlinedStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -48,6 +48,9 @@ class BoardStateTracker {
         }
 
         val prev = stableBoard
+        if (prev == null && autoDetectTurn) {
+            inferInitialTurn(rawBoard)?.let { currentSideToMove = it }
+        }
         if (prev != null && prev.gameType == rawBoard.gameType && prev.pieceSignature() == sig) {
             return null // Unchanged board
         }
@@ -67,6 +70,26 @@ class BoardStateTracker {
         val committed = refinedBoard.copy(sideToMove = currentSideToMove)
         stableBoard = committed
         return committed
+    }
+
+    /** Infer the side to move when the first captured frame is already mid-game. */
+    private fun inferInitialTurn(board: BoardState): Side? {
+        val start = BoardState.startPosition(board.gameType, Side.WHITE)
+        var whiteChanged = false
+        var blackChanged = false
+        for (i in board.cells.indices) {
+            val initial = start.cells[i]
+            val current = board.cells[i]
+            if (initial != current) {
+                if (initial.side == Side.WHITE || current.side == Side.WHITE) whiteChanged = true
+                if (initial.side == Side.BLACK || current.side == Side.BLACK) blackChanged = true
+            }
+        }
+        return when {
+            whiteChanged && !blackChanged -> Side.BLACK
+            blackChanged && !whiteChanged -> Side.WHITE
+            else -> null
+        }
     }
 
     private fun inferTurnFromDiff(prev: BoardState, curr: BoardState): Side? {

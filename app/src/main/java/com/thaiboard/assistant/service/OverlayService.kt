@@ -113,7 +113,7 @@ class OverlayService : Service() {
         capHeight = (h * scale).toInt().coerceAtLeast(640)
 
         activeProfile = profileRepo.getActiveProfile()
-        tracker.reset(activeProfile?.bottomColor ?: Side.WHITE)
+        tracker.reset(Side.WHITE)
 
         createNotificationChannel()
     }
@@ -227,7 +227,7 @@ class OverlayService : Service() {
                     val updated = cur.copy(bottomColor = cur.bottomColor.opposite())
                     activeProfile = updated
                     profileRepo.upsertProfile(updated)
-                    tracker.reset(updated.bottomColor)
+                    tracker.reset(Side.WHITE)
                     refreshHud("สลับด้านกระดานแล้ว")
                     triggerImmediateRescan()
                 },
@@ -266,7 +266,7 @@ class OverlayService : Service() {
                         withContext(Dispatchers.Main) {
                             activeProfile = matched
                             profileRepo.setActiveProfileId(matched.id)
-                            tracker.reset(matched.bottomColor)
+                            tracker.reset(Side.WHITE)
                             hudController?.setCalibrationProfile(matched)
                             arrowView?.clearArrows()
                             refreshHud("สลับโปรไฟล์อัตโนมัติ: ${matched.name}")
@@ -289,14 +289,28 @@ class OverlayService : Service() {
                         try {
                             val recog = recognizer.recognize(frame, prof, tracker.getCurrentSide())
                             if (!recog.usedTemplates && !prof.gameType.isCheckers) {
+                                if (recog.occupiedCount >= 28) {
+                                    val learned = recognizer.learnFromStartBoard(frame, prof)
+                                    if (learned.isNotEmpty()) {
+                                        val updated = prof.copy(templateCount = learned.size)
+                                        activeProfile = updated
+                                        profileRepo.upsertProfile(updated)
+                                        withContext(Dispatchers.Main) {
+                                            hudController?.setCalibrationProfile(updated)
+                                            arrowView?.updateState(updated, null, settings.showEvalBar, "จำรูปหมากอัตโนมัติแล้ว กำลังตรวจฝ่ายที่เดิน")
+                                            refreshHud("เริ่มวิเคราะห์อัตโนมัติ")
+                                        }
+                                    }
+                                }
                                 withContext(Dispatchers.Main) {
                                     arrowView?.updateState(
                                         prof,
                                         null,
                                         settings.showEvalBar,
-                                        recog.warningMessage ?: "ยังไม่ได้จำรูปหมาก จึงยังไม่แนะนำการเดิน"
+                                        if (recog.occupiedCount >= 28) "กำลังเตรียมอ่านรูปหมากอัตโนมัติ..."
+                                        else recog.warningMessage ?: "ยังอ่านกระดานไม่ครบ จึงยังไม่แนะนำการเดิน"
                                     )
-                                    refreshHud("ต้องกดจำหมากเริ่มต้นก่อน")
+                                    refreshHud("กำลังตรวจจับกระดานอัตโนมัติ")
                                 }
                                 continue
                             }
@@ -471,7 +485,7 @@ class OverlayService : Service() {
         val next = profiles[(curIdx + 1) % profiles.size]
         activeProfile = next
         profileRepo.setActiveProfileId(next.id)
-        tracker.reset(next.bottomColor)
+        tracker.reset(Side.WHITE)
         hudController?.setCalibrationProfile(next)
         arrowView?.updateState(next, null, profileRepo.loadSettings().showEvalBar)
         refreshHud("สลับเป็น ${next.gameType.shortNameTh}")

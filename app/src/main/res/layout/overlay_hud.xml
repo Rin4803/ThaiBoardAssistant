@@ -18,7 +18,7 @@
 
     <LinearLayout
         android:id="@+id/hudExpandedPanel"
-        android:layout_width="235dp"
+        android:layout_width="220dp"
         android:layout_height="wrap_content"
         android:background="@drawable/overlay_bg"
         android:orientation="vertical"
@@ -38,7 +38,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="WePlay — หมากฮอสไทย ▾"
+                android:text="ตรวจอัตโนมัติ"
                 android:textColor="#29B6F6"
                 android:textSize="12sp"
                 android:textStyle="bold" />
@@ -76,6 +76,7 @@
             android:textSize="11sp" />
 
         <LinearLayout
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
@@ -106,6 +107,7 @@
         </LinearLayout>
 
         <LinearLayout
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
