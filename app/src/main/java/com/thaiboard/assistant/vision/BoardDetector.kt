@@ -47,7 +47,7 @@ object BoardDetector {
             rowGrad[y] = rSum / w
         }
         for (x in 0 until w) {
-            colGrad[x] /= h
+            colGrad[x] = colGrad[x] / h.toFloat()
         }
 
         // Candidate square board width between 65% and 100% of screen width

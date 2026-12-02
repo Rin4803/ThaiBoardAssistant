@@ -35,6 +35,8 @@ import com.thaiboard.assistant.model.BoardProfile
 import com.thaiboard.assistant.model.Side
 import com.thaiboard.assistant.storage.ProfileRepository
 import com.thaiboard.assistant.ui.MainActivity
+import com.thaiboard.assistant.view.OverlayArrowView
+import com.thaiboard.assistant.view.OverlayHudController
 import com.thaiboard.assistant.vision.BoardDetector
 import com.thaiboard.assistant.vision.BoardRecognizer
 import com.thaiboard.assistant.vision.BoardStateTracker
@@ -346,13 +348,13 @@ class OverlayService : Service() {
         val prof = activeProfile ?: return
         serviceScope.launch {
             withContext(Dispatchers.Main) {
-                arrowView?.visibility = View.INVISIBLE
+                arrowView?.let { it.visibility = View.INVISIBLE }
                 hudController?.setVisibleForCapture(false)
             }
             delay(160)
             val frame = acquireFrameBitmap()
             withContext(Dispatchers.Main) {
-                arrowView?.visibility = View.VISIBLE
+                arrowView?.let { it.visibility = View.VISIBLE }
                 hudController?.setVisibleForCapture(true)
             }
             if (frame == null) {
@@ -386,13 +388,13 @@ class OverlayService : Service() {
         val prof = activeProfile ?: return
         serviceScope.launch {
             withContext(Dispatchers.Main) {
-                arrowView?.visibility = View.INVISIBLE
+                arrowView?.let { it.visibility = View.INVISIBLE }
                 hudController?.setVisibleForCapture(false)
             }
             delay(160)
             val frame = acquireFrameBitmap()
             withContext(Dispatchers.Main) {
-                arrowView?.visibility = View.VISIBLE
+                arrowView?.let { it.visibility = View.VISIBLE }
                 hudController?.setVisibleForCapture(true)
             }
             if (frame == null) return@launch
@@ -522,7 +524,7 @@ class OverlayService : Service() {
         pkgWatcherJob?.cancel()
         serviceScope.cancel()
         hudController?.hide()
-        arrowView?.let { runCatching { windowManager.removeView(it) } }
+        arrowView?.let { view -> runCatching { windowManager.removeView(view) } }
         arrowView = null
         releaseMediaProjection()
         engineManager.shutdown()
