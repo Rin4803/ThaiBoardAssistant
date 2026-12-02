@@ -223,6 +223,21 @@ class BoardRecognizer(private val templateStore: PieceTemplateStore) {
         )
     }
 
+    /** Only bootstrap templates when occupied squares match the official start layout. */
+    fun isLikelyStartingPosition(screenshot: Bitmap, profile: BoardProfile): Boolean {
+        if (profile.gameType.isCheckers) return false
+        val gridSize = profile.gameType.gridSize
+        val features = extractAllCellFeatures(screenshot, profile, gridSize)
+        val start = BoardState.startPosition(profile.gameType, Side.WHITE)
+        var mismatches = 0
+        for (cf in features) {
+            val (cr, cc) = screenToCanonical(cf.screenRow, cf.screenCol, gridSize, profile.bottomColor)
+            val expectedOccupied = !start.get(cr, cc).isEmpty
+            if (isCellOccupied(cf) != expectedOccupied) mismatches++
+        }
+        return mismatches <= 1
+    }
+
     private fun recognizeCheckersZeroTemplate(
         cells: List<CellFeatures>,
         profile: BoardProfile,

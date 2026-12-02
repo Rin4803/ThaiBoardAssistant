@@ -289,7 +289,8 @@ class OverlayService : Service() {
                         try {
                             val recog = recognizer.recognize(frame, prof, tracker.getCurrentSide())
                             if (!recog.usedTemplates && !prof.gameType.isCheckers) {
-                                if (recog.occupiedCount >= 28) {
+                                val isStart = recog.occupiedCount >= 28 && recognizer.isLikelyStartingPosition(frame, prof)
+                                if (isStart) {
                                     val learned = recognizer.learnFromStartBoard(frame, prof)
                                     if (learned.isNotEmpty()) {
                                         val updated = prof.copy(templateCount = learned.size)
@@ -307,8 +308,8 @@ class OverlayService : Service() {
                                         prof,
                                         null,
                                         settings.showEvalBar,
-                                        if (recog.occupiedCount >= 28) "กำลังเตรียมอ่านรูปหมากอัตโนมัติ..."
-                                        else recog.warningMessage ?: "ยังอ่านกระดานไม่ครบ จึงยังไม่แนะนำการเดิน"
+                                        if (isStart) "กำลังเตรียมอ่านรูปหมากอัตโนมัติ..."
+                                        else "ยังยืนยันรูปหมากไม่ได้ จึงไม่แนะนำการเดิน"
                                     )
                                     refreshHud("กำลังตรวจจับกระดานอัตโนมัติ")
                                 }
