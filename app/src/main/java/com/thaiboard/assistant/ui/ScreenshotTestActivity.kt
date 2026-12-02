@@ -177,9 +177,9 @@ class ScreenshotTestActivity : AppCompatActivity() {
             binding.txtTestResult.text = buildString {
                 append("ตรวจพบ ${recog.occupiedCount} ช่องที่มีหมาก")
                 append(if (recog.usedTemplates) " (ใช้เทมเพลต)" else " (โหมดอัตโนมัติ)")
-                append("\\nความเชื่อมั่นเฉลี่ย: ${(recog.averageConfidence * 100).toInt()}%")
-                recog.warningMessage?.let { append("\\nข้อจำกัด: $it") }
-                append("\\nภาพนี้แสดงผลการอ่านกระดานเท่านั้น ไม่มีคำแนะนำตาเดิน")
+                append("\nความเชื่อมั่นเฉลี่ย: ${(recog.averageConfidence * 100).toInt()}%")
+                recog.warningMessage?.let { append("\nข้อจำกัด: $it") }
+                append("\nภาพนี้แสดงผลการอ่านกระดานเท่านั้น ไม่มีคำแนะนำตาเดิน")
             }
         }
     }

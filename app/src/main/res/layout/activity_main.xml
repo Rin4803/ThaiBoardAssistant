@@ -22,7 +22,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="ผู้ช่วยวิเคราะห์กระดานแบบเรียลไทม์: หมากรุกไทย • หมากรุกสากล • หมากฮอสไทย • หมากฮอสสากล"
+            android:text="วิเคราะห์ภาพกระดานและฝึกเล่น: หมากรุกไทย • หมากรุกสากล • หมากฮอสไทย • หมากฮอสสากล"
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
 
@@ -37,7 +37,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="1. เปิดสิทธิ์หลัก (ทำครั้งเดียว)"
+                android:text="การใช้งานปัจจุบัน"
                 android:textColor="@color/accent_emerald"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -55,7 +55,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="อนุญาตแสดงทับแอปอื่น" />
+                android:text="สิทธิ์ไม่จำเป็นสำหรับ Screenshot Analysis" />
 
             <TextView
                 android:id="@+id/txtAccessibilityStatus"
@@ -71,7 +71,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="เปิด Accessibility เพื่ออ่านกระดานอัตโนมัติ" />
+                android:text="ใช้ภาพที่บันทึกไว้สำหรับการวิเคราะห์" />
         </LinearLayout>
 
         <LinearLayout
@@ -85,7 +85,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="2. เกมและฝ่าย: ตรวจอัตโนมัติ"
+                android:text="โหมดการศึกษา"
                 android:textColor="@color/accent_cyan"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -113,7 +113,7 @@
             android:layout_width="match_parent"
             android:layout_height="54dp"
             android:layout_marginTop="16dp"
-            android:text="เปิดโหมด Overlay (เริ่มใช้งาน)"
+            android:text="เปิดโหมดวิเคราะห์ภาพ"
             android:textStyle="bold" />
 
         <Button

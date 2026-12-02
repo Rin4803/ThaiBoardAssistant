@@ -44,7 +44,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="จับกรอบอัตโนมัติ" />
+                android:text="ตรวจจับกรอบในภาพ" />
         </LinearLayout>
 
         <LinearLayout
@@ -59,7 +59,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
-                android:text="จำหมากเริ่มต้น" />
+                android:text="เรียนรู้จากภาพเริ่มต้น" />
 
             <Button
                 android:id="@+id/btnTestAnalyze"
@@ -67,7 +67,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="สแกนและวิเคราะห์" />
+                android:text="อ่านกระดานจากภาพ" />
         </LinearLayout>
 
         <LinearLayout
@@ -99,7 +99,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="เลือกภาพหน้าจอของ WePlay / Chess.com เพื่อทดสอบ หรือแตะช่องบนกระดานจำลองด้านล่างเพื่อสอนหน้าตาตัวฮอส/เบี้ยหงาย"
+            android:text="เลือกภาพกระดานที่บันทึกไว้เพื่อทดสอบการตรวจจับและการอ่านหมาก ระบบจะแสดง confidence และไม่ให้คำแนะนำตาเดินจากเกมออนไลน์สด"
             android:textColor="@color/accent_emerald"
             android:textSize="13sp" />
 
