@@ -8,6 +8,8 @@ import com.thaiboard.assistant.model.GameType
 import com.thaiboard.assistant.model.Side
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlin.math.max
+import kotlin.math.min
 
 class ProfileRepository(context: Context) {
 
@@ -26,7 +28,7 @@ class ProfileRepository(context: Context) {
             for (i in 0 until arr.length()) {
                 val obj = arr.getJSONObject(i)
                 val rectObj = obj.optJSONObject("rect")
-                val rect = if (rectObj != null) {
+                val rawRect = if (rectObj != null) {
                     RectF(
                         rectObj.optDouble("l", 0.04).toFloat(),
                         rectObj.optDouble("t", 0.24).toFloat(),
@@ -36,6 +38,7 @@ class ProfileRepository(context: Context) {
                 } else {
                     RectF(0.04f, 0.24f, 0.96f, 0.72f)
                 }
+                val rect = normalizeRect(rawRect)
                 list.add(
                     BoardProfile(
                         id = obj.getString("id"),
@@ -65,10 +68,11 @@ class ProfileRepository(context: Context) {
             obj.put("bottomColor", p.bottomColor.name)
             obj.put("templateCount", p.templateCount)
             val rect = JSONObject()
-            rect.put("l", p.boardRectNorm.left.toDouble())
-            rect.put("t", p.boardRectNorm.top.toDouble())
-            rect.put("r", p.boardRectNorm.right.toDouble())
-            rect.put("b", p.boardRectNorm.bottom.toDouble())
+            val safeRect = normalizeRect(p.boardRectNorm)
+            rect.put("l", safeRect.left.toDouble())
+            rect.put("t", safeRect.top.toDouble())
+            rect.put("r", safeRect.right.toDouble())
+            rect.put("b", safeRect.bottom.toDouble())
             obj.put("rect", rect)
             arr.put(obj)
         }
@@ -174,6 +178,20 @@ class ProfileRepository(context: Context) {
             boardRectNorm = RectF(0.03f, 0.22f, 0.97f, 0.72f)
         )
     )
+
+    /** Keep persisted calibration usable even after an interrupted or old edit. */
+    private fun normalizeRect(input: RectF): RectF {
+        val left = input.left.coerceIn(0f, 0.95f)
+        val top = input.top.coerceIn(0f, 0.95f)
+        val right = input.right.coerceIn(left + 0.05f, 1f)
+        val bottom = input.bottom.coerceIn(top + 0.05f, 1f)
+        return RectF(
+            min(left, right - 0.05f),
+            min(top, bottom - 0.05f),
+            max(right, left + 0.05f),
+            max(bottom, top + 0.05f)
+        )
+    }
 
     companion object {
         private const val KEY_PROFILES = "board_profiles_v1"

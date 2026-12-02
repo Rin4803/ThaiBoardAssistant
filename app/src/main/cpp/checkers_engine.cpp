@@ -151,7 +151,11 @@ void searchCaptures(
                 if (cr < 0 || cr >= size || cc < 0 || cc >= size) break;
                 int cSq = cr * size + cc;
 
-                if (board.cells[cSq] == EMPTY && !capturedMask[cSq]) {
+                // With immediate removal (Thai checkers), a previously captured
+                // piece becomes an empty traversable square. The mask must still
+                // prevent landing on or capturing that square, but it must not
+                // block a flying king from crossing it on a later jump.
+                if (board.cells[cSq] == EMPTY) {
                     ++step;
                     continue;
                 }

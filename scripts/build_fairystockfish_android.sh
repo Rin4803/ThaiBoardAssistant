@@ -10,7 +10,16 @@ if [ ! -d "$NDK_BIN" ]; then
   exit 1
 fi
 
-export PATH="$NDK_BIN:$PATH"
+# Remove a stale NDK entry inherited from a previous shell/session before the
+# host smoke test. The host linker must come from the system toolchain.
+HOST_PATH=""
+IFS=: read -r -a PATH_ENTRIES <<< "${PATH:-}"
+for path_entry in "${PATH_ENTRIES[@]}"; do
+  if [ "$path_entry" != "$NDK_BIN" ]; then
+    HOST_PATH="${HOST_PATH:+$HOST_PATH:}$path_entry"
+  fi
+done
+export PATH="$HOST_PATH"
 
 WORK_DIR="$(mktemp -d)"
 trap 'rm -rf "$WORK_DIR"' EXIT
@@ -20,7 +29,14 @@ git clone --depth 1 https://github.com/fairy-stockfish/Fairy-Stockfish.git "$WOR
 SRC_DIR="$WORK_DIR/Fairy-Stockfish/src"
 
 echo "Running host UCI smoke test (chess + makruk)..."
-make -C "$SRC_DIR" -j"$(nproc)" build ARCH=x86-64 optimize=yes nnue=no largeboards=no
+# The Manus sandbox may be ARM64 while GitHub's ubuntu runner is x86_64.
+# Do not force x86-only flags such as -m64/-msse on an ARM host.
+case "$(uname -m)" in
+  aarch64|arm64) HOST_ARCH="armv8" ;;
+  x86_64|amd64) HOST_ARCH="x86-64" ;;
+  *) echo "Unsupported host architecture for Fairy-Stockfish smoke test: $(uname -m)" >&2; exit 1 ;;
+esac
+make -C "$SRC_DIR" -j"$(nproc)" build ARCH="$HOST_ARCH" optimize=yes nnue=no largeboards=no
 python3 - "$SRC_DIR/stockfish" <<'PY'
 import subprocess
 import sys
@@ -61,6 +77,10 @@ finally:
         engine.wait(timeout=10)
 PY
 make -C "$SRC_DIR" clean
+
+# Only expose the NDK tools after the native host smoke test. Keeping them out
+# of PATH above prevents the host linker from being replaced by Android's ld.
+export PATH="$NDK_BIN:$PATH"
 
 build_abi() {
   local abi="$1"
