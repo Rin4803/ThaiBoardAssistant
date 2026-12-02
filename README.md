@@ -13,7 +13,7 @@
   - **กระดานฝึกเล่น & ทดสอบ AI** ในตัวสำหรับทุกเกม
 
 ## วิธีสร้างไฟล์ `.apk` ผ่าน GitHub Actions (ไม่ต้องลง Android SDK ในเครื่อง)
-1. สร้าง Repository ใหม่บน GitHub (หรือใช้ GitHub Desktop ที่มีอยู่ในเครื่อง) แล้วอัปโหลดโฟลเดอร์ `ThaiBoardAssistant` ทั้งหมดขึ้นไปที่ branch `main`
+1. เปิด Repository นี้ที่ `Rin4803/ThaiBoardAssistant` — source อยู่บน branch `main` แล้ว ไม่ต้องสร้าง repository ใหม่หรืออัปโหลดไฟล์ซ้ำ
 2. เข้าแท็บ **Actions** บน GitHub → เลือก workflow ชื่อ **Build ThaiBoard Assistant APK**
 3. รอให้รันครบทุกขั้น (ทดสอบ C++ Checkers engine → คอมไพล์ Fairy-Stockfish ด้วย Android NDK → รัน Unit Test → สร้าง APK)
 4. ดาวน์โหลดไฟล์ `ThaiBoardAssistant-APK` จากส่วน **Artifacts** ด้านล่างของหน้า Run แล้วแตกซิปจะได้ไฟล์ `ThaiBoardAssistant-debug.apk`
