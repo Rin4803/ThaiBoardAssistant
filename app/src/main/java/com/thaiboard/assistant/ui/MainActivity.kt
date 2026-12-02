@@ -54,7 +54,7 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
-            requestScreenCapture()
+            startAccessibilityOverlay()
         } else {
             Toast.makeText(this, "กรุณาอนุญาตการแจ้งเตือนเพื่อให้ Overlay ทำงานเบื้องหลังได้", Toast.LENGTH_SHORT).show()
         }
@@ -159,6 +159,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startOverlayFlow() {
+        if (!BoardAccessibilityService.isConnected.value) {
+            Toast.makeText(this, "กรุณาเปิด Accessibility Service ก่อน เพื่ออ่านกระดานโดยไม่แชร์หน้าจอ", Toast.LENGTH_LONG).show()
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            return
+        }
         if (!Settings.canDrawOverlays(this)) {
             Toast.makeText(this, "กรุณาอนุญาตสิทธิ์ 'แสดงทับแอปอื่น' ก่อนครับ", Toast.LENGTH_SHORT).show()
             startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
@@ -172,7 +177,15 @@ class MainActivity : AppCompatActivity() {
                 return
             }
         }
-        requestScreenCapture()
+        startAccessibilityOverlay()
+    }
+
+    private fun startAccessibilityOverlay() {
+        val serviceIntent = Intent(this, OverlayService::class.java).apply {
+            putExtra(OverlayService.EXTRA_ACCESSIBILITY_MODE, true)
+        }
+        ContextCompat.startForegroundService(this, serviceIntent)
+        Toast.makeText(this, "เริ่มผู้ช่วยแบบ Accessibility แล้ว ไม่ต้องแชร์หน้าจอ", Toast.LENGTH_LONG).show()
     }
 
     private fun requestScreenCapture() {

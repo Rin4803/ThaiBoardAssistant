@@ -4,6 +4,6 @@
     <string name="title_practice">กระดานฝึกเล่น &amp; ทดสอบ AI</string>
     <string name="title_screenshot_test">ทดสอบจากภาพหน้าจอ</string>
     <string name="title_settings">ตั้งค่าเอนจินและกติกา</string>
-    <string name="accessibility_service_label">ThaiBoard Profile Switcher</string>
-    <string name="accessibility_service_description">ใช้ตรวจจับชื่อแอปเกมที่เปิดอยู่ (เช่น WePlay หรือ Chess.com) เพื่อสลับโปรไฟล์กระดานให้อัตโนมัติ ไม่มีการอ่านรหัสผ่านหรือข้อความแชท</string>
+    <string name="accessibility_service_label">ThaiBoard Assistant</string>
+    <string name="accessibility_service_description">ตรวจจับ Chess.com และ WePlay พร้อมอ่านภาพหน้าจอเพื่อวิเคราะห์กระดานและแสดงคำแนะนำบนหน้าจอ ไม่มีการอ่านรหัสผ่านหรือข้อความแชท</string>
 </resources>

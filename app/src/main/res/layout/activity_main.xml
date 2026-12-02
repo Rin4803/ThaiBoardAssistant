@@ -37,7 +37,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="1. สิทธิ์การใช้งาน"
+                android:text="1. เปิดสิทธิ์หลัก (ทำครั้งเดียว)"
                 android:textColor="@color/accent_emerald"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -71,7 +71,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:text="เปิดสลับโปรไฟล์อัตโนมัติ (ไม่บังคับ)" />
+                android:text="เปิด Accessibility เพื่ออ่านกระดานอัตโนมัติ" />
         </LinearLayout>
 
         <LinearLayout

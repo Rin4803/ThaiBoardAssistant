@@ -79,6 +79,7 @@ class OverlayService : Service() {
     private var capHeight = 1280
 
     private var isScanning = true
+    private var accessibilityCapture = false
     private var scanJob: Job? = null
     private var pkgWatcherJob: Job? = null
     private var activeProfile: BoardProfile? = null
@@ -125,12 +126,6 @@ class OverlayService : Service() {
 
         // Android 14 requires startForeground with FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
         // BEFORE calling mediaProjectionManager.getMediaProjection().
-        val fgsType = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
-        } else 0
-
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(), fgsType)
-
         val resultCode = intent?.getIntExtra(EXTRA_RESULT_CODE, Activity.RESULT_CANCELED) ?: Activity.RESULT_CANCELED
         val resultData: Intent? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             intent?.getParcelableExtra(EXTRA_RESULT_DATA, Intent::class.java)
@@ -138,14 +133,22 @@ class OverlayService : Service() {
             @Suppress("DEPRECATION")
             intent?.getParcelableExtra(EXTRA_RESULT_DATA)
         }
+        accessibilityCapture = intent?.getBooleanExtra(EXTRA_ACCESSIBILITY_MODE, false) == true &&
+            BoardAccessibilityService.isConnected.value
 
-        if (resultCode != Activity.RESULT_OK || resultData == null) {
+        val fgsType = if (!accessibilityCapture && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+        } else 0
+
+        ServiceCompat.startForeground(this, NOTIFICATION_ID, buildNotification(), fgsType)
+
+        if (!accessibilityCapture && (resultCode != Activity.RESULT_OK || resultData == null)) {
             Toast.makeText(this, "ไม่ได้รับสิทธิ์จับภาพหน้าจอ", Toast.LENGTH_SHORT).show()
             stopSelf()
             return START_NOT_STICKY
         }
 
-        setupMediaProjection(resultCode, resultData)
+        if (!accessibilityCapture) setupMediaProjection(resultCode, resultData!!)
         setupOverlays()
         scheduleAutomaticGridDetection()
         startPackageWatcher()
@@ -475,6 +478,7 @@ class OverlayService : Service() {
     }
 
     private fun acquireFrameBitmap(): Bitmap? {
+        if (accessibilityCapture) return AccessibilityFrameBus.takeCopy()
         val reader = imageReader ?: return null
         val image = reader.acquireLatestImage() ?: return null
         return try {
@@ -583,6 +587,7 @@ class OverlayService : Service() {
         const val NOTIFICATION_ID = 1042
         const val EXTRA_RESULT_CODE = "result_code"
         const val EXTRA_RESULT_DATA = "result_data"
+        const val EXTRA_ACCESSIBILITY_MODE = "accessibility_mode"
         const val ACTION_STOP = "com.thaiboard.assistant.STOP_OVERLAY"
 
         private val _isRunning = MutableStateFlow(false)
