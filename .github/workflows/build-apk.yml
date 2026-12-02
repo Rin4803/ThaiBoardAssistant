@@ -1,0 +1,68 @@
+name: Build ThaiBoard Assistant APK
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run C++ Checkers Engine Unit Tests
+        run: |
+          g++ -std=c++17 -O2 -Wall -Wextra -I app/src/main/cpp \
+            engine-tests/test_checkers.cpp app/src/main/cpp/checkers_engine.cpp \
+            -o /tmp/test_checkers
+          /tmp/test_checkers
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK, CMake, and NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-34" \
+            "build-tools;34.0.0" \
+            "cmake;3.22.1" \
+            "ndk;26.3.11579264"
+
+      - name: Build Fairy-Stockfish Native Binaries (Chess & Makruk)
+        run: |
+          chmod +x scripts/build_fairystockfish_android.sh
+          ./scripts/build_fairystockfish_android.sh \
+            "$ANDROID_HOME/ndk/26.3.11579264" \
+            "$PWD/app/src/main/jniLibs"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Run Unit Tests & Build APK
+        run: |
+          gradle testDebugUnitTest assembleDebug --no-daemon --stacktrace
+
+      - name: Rename and Verify APK Output
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk dist/ThaiBoardAssistant-debug.apk
+          ls -lh dist/ThaiBoardAssistant-debug.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ThaiBoardAssistant-APK
+          path: dist/ThaiBoardAssistant-debug.apk
+          retention-days: 30

@@ -1,0 +1,2 @@
+-keep class com.thaiboard.assistant.engine.** { *; }
+-keep class com.thaiboard.assistant.model.** { *; }
